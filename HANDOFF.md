@@ -14,7 +14,7 @@ Local Windows Rust checks passed (63 tests, fmt, strict Clippy), as did TypeScri
 
 ## Next verification milestone
 
-1. Verify the source publication commit and the Windows desktop checks workflow on main.
+1. Source publication ba630bd and rendered README were verified. Inspect the pending Windows desktop checks run https://github.com/UnkiSoftware/UnkiMediaDownloader/actions/runs/47700372552; frontend steps had passed at the last check, but no final conclusion was available.
 2. Inspect any failed workflow step and preserve its real error in PROGRESS.md. Fix and rerun as needed.
 3. Complete the Windows launcher, WebView2 and download acceptance gates in PLAN.md using media the tester may download.
 4. Add a prominent executable download only after a real, tested release exists. Do not introduce release packaging without a separate project decision.

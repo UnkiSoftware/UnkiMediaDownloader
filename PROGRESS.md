@@ -45,7 +45,11 @@ Initial npm run typecheck failed because the existing node_modules was incomplet
 
 ### Publication checks
 
-The existing repository initially contained only LICENSE, had no description/topics and returned an empty releases list. Metadata updates were verified through the GitHub API. Source publication and rendered README checks will be recorded below after push.
+The existing repository initially contained only LICENSE, had no description/topics and returned an empty releases list. Metadata updates were verified through the GitHub API.
+
+Published source commit: [ba630bd](https://github.com/UnkiSoftware/UnkiMediaDownloader/commit/ba630bdae3efacee13e4d6e749b10394c520dde0). Push to main succeeded, preserving initial commit 4038e49. GitHub-rendered README HTML contains the descriptive title and source-only release status, and its decoded source matches the local README. The source ZIP link returned HTTP 200. Repository metadata was fetched again after publication and matches the description/topics above; visibility is still public. The working tree was clean after the source push.
+
+[Windows desktop checks run 47700372552](https://github.com/UnkiSoftware/UnkiMediaDownloader/actions/runs/47700372552) started automatically. At the recorded check, npm installation, production audit, TypeScript and frontend build had passed; Rust and desktop checks had not completed. This is a pending CI result, not a passing workflow. No deployed Netlify URL or search ranking was verified.
 
 The staged publication scan passed for 42 text files: no matches for selected token/private-key patterns or development-tool branding. README relative links, JSON parsing, the built launch notice, BAT CRLF and git diff --cached --check also passed. Build outputs, dependencies, the local task brief and recovery provenance are excluded. This pattern scan is not a guarantee that every possible secret format can be detected. Existing credential-manager authentication is used without storing credentials in repository files or remote URLs.
 

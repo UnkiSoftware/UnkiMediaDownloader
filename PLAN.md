@@ -19,7 +19,7 @@ UnkiMediaDownloader is a Windows 10/11 desktop application built with Rust, Taur
 | Windows process handling and commands | Windows compilation and strict Clippy | Process-tree cancellation in a running app |
 | TypeScript UI and hosted notice | Typecheck and Vite build; static notice assertions | Interactive WebView2 verification |
 | Root BAT and PowerShell launcher | Source reviewed; BAT CRLF checked | Startup, rebuild, reuse and single-instance behavior |
-| GitHub presence | Public repository, description and topics read back through API | Published source/README and CI results recorded in PROGRESS.md |
+| GitHub presence | Public repository, description/topics read back through API; source published, rendered README checked and source ZIP HTTP 200 | Final Windows CI result; search visibility is not guaranteed |
 
 ## Desktop acceptance gates
 
