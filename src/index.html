@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="UnkiMediaDownloader is a free, ad-free Windows desktop downloader for YouTube, TikTok and Instagram. MP4 video, MP3 audio and batch links. In development." />
+    <meta name="siteName" property="og:site_name" content="UnkiMediaDownloader" />
+    <meta property="og:description" content="Free, ad-free Windows desktop downloader for YouTube, TikTok and Instagram. MP4 video, MP3 audio and batch links. In development." />
+    <meta property="og:title" content="UnkiMediaDownloader — Windows video and audio downloader" />
+    <meta property="og:type" content="website" />
+    <title>UnkiMediaDownloader — YouTube, TikTok &amp; Instagram downloader for Windows</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script type="module" src="/main.ts"></script>
+  </head>
+  <body class="ready">
+    <main id="desktop-notice" class="desktop-notice">
+      <img src="/favicon.png" width="32" height="32" alt="" />
+      <h1>UnkiMediaDownloader</h1>
+      <p>A free, ad-free Windows desktop downloader for supported YouTube, TikTok and Instagram media, with MP4 video, MP3 audio and batch link processing.</p>
+      <p>This project is in development. Real Windows downloads and conversions still need verification.</p>
+      <p>To open the desktop app, double-click <code>UnkiMediaDownloader.bat</code> in the project folder.</p>
+      <p>The source build requires Node.js, Rust, Visual Studio C++ Build Tools and WebView2. Downloads run in the desktop app, not in this browser.</p>
+      <p><a href="https://github.com/UnkiSoftware/UnkiMediaDownloader">Source code and Windows build instructions on GitHub</a>. A ready-to-run release is not available yet.</p>
+    </main>
+    <div class="app" id="desktop-app" hidden>
+      <!-- Custom title bar (window decorations are off). -->
+      <header class="titlebar" data-tauri-drag-region>
+        <div class="brand" data-tauri-drag-region>
+          <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--accent)" />
+            <path d="M12 5.5v9m0 0-3.6-3.6M12 14.5l3.6-3.6M7 18h10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-tauri-drag-region data-i18n="app.name">UnkiMediaDownloader</span>
+        </div>
+        <button id="deps-chip" class="chip" type="button" hidden></button>
+        <div class="titlebar-fill" data-tauri-drag-region></div>
+        <div class="win-buttons">
+          <button id="win-min" type="button" data-i18n-aria="window.minimize" data-i18n-title="window.minimize">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" /></svg>
+          </button>
+          <button id="win-max" type="button" data-i18n-aria="window.maximize" data-i18n-title="window.maximize">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" /></svg>
+          </button>
+          <button id="win-close" class="close" type="button" data-i18n-aria="window.close" data-i18n-title="window.close">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7-7 7" /></svg>
+          </button>
+        </div>
+      </header>
+
+
+      <!-- Block 1 + 3: settings bar and the Download / Stop button. -->
+      <section class="controls card">
+        <div class="controls-grid">
+          <div class="controls-row">
+            <label class="select" id="quality-wrap">
+              <span class="select-label" data-i18n="bar.quality">Quality</span>
+              <select id="quality"></select>
+              <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
+            </label>
+            <div class="seg" id="format-seg" role="radiogroup">
+              <button type="button" role="radio" data-value="mp4" data-i18n="bar.mp4">MP4</button>
+              <button type="button" role="radio" data-value="mp3" data-i18n="bar.mp3">MP3</button>
+            </div>
+            <div class="seg" id="naming-seg" role="radiogroup">
+              <button type="button" role="radio" data-value="original" data-i18n="bar.original" data-i18n-title="bar.original_hint">Original</button>
+              <button type="button" role="radio" data-value="numbered" data-i18n="bar.numbered" data-i18n-title="bar.numbered_hint">Numbered</button>
+            </div>
+            <button id="open-settings" class="btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+              </svg>
+              <span data-i18n="bar.settings">Settings</span>
+            </button>
+          </div>
+          <div class="controls-row">
+            <button id="out-dir" class="path" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+              <span class="path-label" data-i18n="bar.save_to">Save to</span>
+              <span id="out-dir-text" class="path-text"></span>
+            </button>
+            <button id="change-folder" class="btn" type="button" data-i18n="bar.change_folder">Change folder</button>
+          </div>
+        </div>
+        <button id="go" class="go" type="button" disabled>
+          <span id="go-label">Download</span>
+          <small id="go-sub"></small>
+        </button>
+      </section>
+
+      <!-- Block 2: the paste box, which becomes the live log. -->
+      <main class="panel card">
+        <div id="paste-view" class="view">
+          <div class="panel-head">
+            <h2 data-i18n="paste.title">Paste any text</h2>
+            <button id="clear-text" class="link-btn" type="button" data-i18n="paste.clear">Clear</button>
+          </div>
+          <div id="deps-banner" class="banner" hidden></div>
+          <textarea id="paste" spellcheck="false" autocomplete="off" data-i18n-placeholder="paste.placeholder"></textarea>
+          <footer class="panel-foot">
+            <div id="found" class="found"></div>
+            <div class="legal" data-i18n="app.legal"></div>
+          </footer>
+        </div>
+
+        <div id="log-view" class="view" hidden>
+          <div class="panel-head">
+            <h2><span id="log-spinner" class="spinner" hidden></span><span id="log-title"></span></h2>
+            <div class="head-tools">
+              <button id="follow" class="link-btn" type="button" data-i18n="log.follow" hidden>Follow</button>
+              <button id="log-folder" class="link-btn" type="button" data-i18n="log.log_folder" hidden>Log files</button>
+              <button id="toggle-full" class="link-btn" type="button">Full log</button>
+            </div>
+          </div>
+          <div class="overall" hidden><i id="overall"></i></div>
+          <div id="paused-banner" class="banner warn" hidden>
+            <p id="paused-text"></p>
+            <div class="banner-actions">
+              <button id="paused-pick" class="btn" type="button" data-i18n="paused.pick">Pick another folder</button>
+              <button id="paused-resume" class="btn ghost" type="button" data-i18n="paused.resume">Try again</button>
+            </div>
+          </div>
+          <div id="rows" class="rows" tabindex="0"></div>
+          <pre id="full-log" class="full-log" hidden></pre>
+          <footer class="panel-foot">
+            <div id="summary" class="summary"></div>
+            <div class="foot-actions">
+              <button id="retry" class="btn" type="button" data-i18n="log.retry" hidden>Retry failed</button>
+              <button id="open-out" class="btn" type="button" data-i18n="log.open_folder" hidden>Open folder</button>
+              <button id="back" class="btn ghost" type="button" data-i18n="log.back" hidden>Back to text</button>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <!-- Settings -->
+    <dialog id="settings-dlg" class="modal" data-dismiss>
+      <div class="modal-head">
+        <h3 data-i18n="settings.title">Settings</h3>
+      </div>
+      <div class="modal-body settings">
+        <div class="field">
+          <span class="field-label" data-i18n="settings.language">Language</span>
+          <div class="seg" id="lang-seg" role="radiogroup">
+            <button type="button" role="radio" data-value="en">English</button>
+            <button type="button" role="radio" data-value="ru">Русский</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="settings.parallel">Downloads at once</span>
+          <div class="seg" id="parallel-seg" role="radiogroup">
+            <button type="button" role="radio" data-value="1">1</button>
+            <button type="button" role="radio" data-value="2">2</button>
+            <button type="button" role="radio" data-value="3">3</button>
+            <button type="button" role="radio" data-value="4">4</button>
+            <button type="button" role="radio" data-value="5">5</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="cookies" data-i18n="settings.cookies">Cookies from browser</label>
+          <label class="select">
+            <select id="cookies">
+              <option value="">Off</option>
+              <option value="firefox">Firefox</option>
+              <option value="edge">Edge</option>
+              <option value="chrome">Chrome</option>
+              <option value="brave">Brave</option>
+            </select>
+            <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
+          </label>
+          <p class="hint" data-i18n="settings.cookies_hint"></p>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="number-with-title" />
+          <span>
+            <span data-i18n="settings.number_with_title">Numbered names include the title</span>
+            <small class="hint" data-i18n="settings.number_with_title_hint"></small>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="auto-update" />
+          <span>
+            <span data-i18n="settings.auto_update">Update yt-dlp automatically</span>
+            <small class="hint" data-i18n="settings.auto_update_hint"></small>
+          </span>
+        </label>
+        <div class="field">
+          <span class="field-label" data-i18n="settings.tools">Tools</span>
+          <ul id="tools-list" class="tools"></ul>
+          <div class="field-actions">
+            <button id="update-tools" class="btn" type="button">Update tools</button>
+            <button id="open-logs" class="btn ghost" type="button" data-i18n="settings.open_logs">Open log folder</button>
+          </div>
+        </div>
+        <p class="legal" data-i18n="app.legal"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="settings-done" class="btn primary" type="button" data-i18n="settings.close">Done</button>
+      </div>
+    </dialog>
+
+    <!-- Row details -->
+    <dialog id="detail-dlg" class="modal wide" data-dismiss>
+      <div class="modal-head">
+        <span id="detail-plat" class="plat"></span>
+        <h3 id="detail-title"></h3>
+        <button id="detail-close" class="icon-btn" type="button" data-i18n-aria="window.close">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="modal-body detail">
+        <dl>
+          <div class="dl-row">
+            <dt data-i18n="row.status">Status</dt>
+            <dd><span id="detail-status" class="row-status"></span></dd>
+          </div>
+          <div class="dl-row">
+            <dt data-i18n="row.link">Link</dt>
+            <dd class="with-action">
+              <code id="detail-url"></code>
+              <button id="detail-copy" class="btn small" type="button">Copy link</button>
+            </dd>
+          </div>
+          <div id="detail-file-row" class="dl-row">
+            <dt data-i18n="row.file">File</dt>
+            <dd class="with-action">
+              <code id="detail-file"></code>
+              <button id="detail-show" class="btn small" type="button" data-i18n="row.show_file">Show in folder</button>
+            </dd>
+          </div>
+          <div id="detail-error-row" class="dl-row">
+            <dt data-i18n="row.problem">Problem</dt>
+            <dd id="detail-error" class="err"></dd>
+          </div>
+        </dl>
+        <div class="field-label" data-i18n="row.output">yt-dlp output</div>
+        <pre id="detail-output" class="output"></pre>
+      </div>
+    </dialog>
+
+    <!-- Close guard -->
+    <dialog id="close-dlg" class="modal narrow">
+      <div class="modal-head"><h3 data-i18n="close.title">Downloads are running</h3></div>
+      <div class="modal-body"><p data-i18n="close.body"></p></div>
+      <div class="modal-foot">
+        <button id="close-cancel" class="btn ghost" type="button" data-i18n="close.cancel">Keep downloading</button>
+        <button id="close-confirm" class="btn danger" type="button" data-i18n="close.confirm">Stop and quit</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

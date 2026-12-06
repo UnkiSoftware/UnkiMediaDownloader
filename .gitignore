@@ -1,0 +1,21 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
+.netlify/assets/
+.netlify-cache/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+cookies.txt
+cookies*.txt
+ci-logs/
+# Local task brief; not part of the application documentation.
+GithubRepoInstructions+info.md
+# Recovery provenance stays local; current development status is in PROGRESS.md.
+RECOVERY_HANDOFF.md
+RECOVERY_STATUS.json

@@ -1,0 +1,30 @@
+{
+  "name": "unkimediadownloader",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Windows desktop downloader for YouTube, TikTok and Instagram media, with MP4 video, MP3 audio and batch links.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/UnkiSoftware/UnkiMediaDownloader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/UnkiSoftware/UnkiMediaDownloader/issues"
+  },
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

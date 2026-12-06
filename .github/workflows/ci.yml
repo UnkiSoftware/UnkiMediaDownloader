@@ -1,0 +1,109 @@
+name: Windows desktop checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      media_url:
+        description: Optional short public video URL you have permission to download (tests MP4 and MP3)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 'Desktop (Видео שלום)'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: 'Desktop (Видео שלום)'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 'Desktop (Видео שלום)/package-lock.json'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'Desktop (Видео שלום)/src-tauri -> target'
+      - name: Record toolchain versions
+        shell: pwsh
+        run: |
+          node --version; npm --version; rustc -vV; cargo --version
+          [Console]::Out.WriteLine("Working directory: $pwd")
+      - name: Prepare log folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\ci-logs" | Out-Null
+      - name: Install npm dependencies (locked)
+        shell: pwsh
+        run: npm ci 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\npm-ci.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: npm audit (production dependencies)
+        shell: pwsh
+        run: npm audit --omit=dev 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\npm-audit.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: TypeScript check
+        shell: pwsh
+        run: npm run typecheck 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\typecheck.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Frontend build
+        shell: pwsh
+        run: npm run build 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\vite-build.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: cargo fmt
+        shell: pwsh
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\cargo-fmt.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: cargo clippy
+        shell: pwsh
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\cargo-clippy.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: cargo test
+        shell: pwsh
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\ci-logs\cargo-test.log"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Start from the root BAT and exercise the live WebView2 desktop app
+        shell: pwsh
+        env:
+          UNKI_NO_PAUSE: '1'
+          UNKI_PUBLIC_MEDIA_URL: ${{ inputs.media_url }}
+        run: |
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=19552'
+          $env:PATH = (($env:PATH -split ';') | Where-Object {
+            $entry = $_
+            $entry -and -not (@('yt-dlp.exe', 'ffmpeg.exe', 'deno.exe') | Where-Object {
+              Test-Path -LiteralPath (Join-Path $entry $_) -PathType Leaf -ErrorAction SilentlyContinue
+            })
+          }) -join ';'
+          try {
+            & '.\UnkiMediaDownloader.bat' help
+            if ($LASTEXITCODE -ne 0) { throw 'BAT help failed' }
+            & '.\UnkiMediaDownloader.bat'
+            if ($LASTEXITCODE -ne 0) { throw 'BAT launch or desktop readiness failed' }
+            node scripts/windows-smoke.mjs
+            if ($LASTEXITCODE -ne 0) { throw 'Desktop startup, IPC, or media integration failed' }
+            $before = (Get-Item -LiteralPath '.\src-tauri\target\launcher\release.json').LastWriteTimeUtc
+            & '.\UnkiMediaDownloader.bat'
+            if ($LASTEXITCODE -ne 0) { throw 'BAT reuse launch failed' }
+            $after = (Get-Item -LiteralPath '.\src-tauri\target\launcher\release.json').LastWriteTimeUtc
+            if ($before -ne $after) { throw 'Unchanged inputs triggered an unnecessary rebuild' }
+            node scripts/windows-smoke.mjs --restart
+            if ($LASTEXITCODE -ne 0) { throw 'Desktop restart verification failed' }
+          } finally {
+            $app = Join-Path $pwd.Path 'src-tauri\target\release\UnkiMediaDownloader.exe'
+            Get-Process -Name UnkiMediaDownloader -ErrorAction SilentlyContinue | Where-Object Path -EQ $app | Stop-Process -ErrorAction SilentlyContinue
+          }
+      - name: Upload logs and build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-ci-output
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/ci-logs/
+            Desktop (Видео שלום)/src-tauri/target/release/UnkiMediaDownloader.exe
+            Desktop (Видео שלום)/src-tauri/target/launcher/

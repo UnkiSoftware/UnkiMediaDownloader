@@ -1,0 +1,4 @@
+# Netlify serves the launch notice. The Windows BAT runs the desktop app.
+[build]
+  command = "npm ci --no-audit --no-fund && npm run build"
+  publish = "dist"
